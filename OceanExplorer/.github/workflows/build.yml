@@ -1,0 +1,38 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.1.app
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project OceanExplorer.xcodeproj \
+            -scheme OceanExplorer \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/OceanExplorer.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+          mkdir -p build/Payload
+          cp -R build/OceanExplorer.xcarchive/Products/Applications/OceanExplorer.app build/Payload/
+          cd build
+          zip -r OceanExplorer-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OceanExplorer-IPA
+          path: build/OceanExplorer-unsigned.ipa
