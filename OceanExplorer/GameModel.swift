@@ -87,9 +87,9 @@ final class GameModel: ObservableObject {
     func cost(for equipment: Equipment) -> Int {
         let level = level(for: equipment)
         switch equipment {
-        case .oxygen: 18 + level * 14
-        case .sonar: 22 + level * 18
-        case .hull: 28 + level * 22
+        case .oxygen: return 18 + level * 14
+        case .sonar: return 22 + level * 18
+        case .hull: return 28 + level * 22
         }
     }
 
